@@ -1,0 +1,45 @@
+{
+  // Display name for this crew
+  "name": "solo-trip-planner",
+
+  // Agents — each needs a matching agents/<name>.jsonc file
+  "agents": ["research_safety_scout", "itinerary_planner"],
+
+  // Tasks run in order (sequential process). Each receives prior task outputs.
+  "tasks": [
+    {
+      "name": "research_trip_task",
+      "description": "Research a {days}-day solo trip to {destination} for a traveler interested in {interests}, on a {budget} budget, traveling around {travel_month}, getting around by {transport}. Cover: top sights and experiences matched to the interests; transport logistics specific to {transport} (rental availability/cost and license/helmet needs for bike/car, parking and fuel for own-car, passes/routes/frequency for public transport); weather for the period; realistic per-day budget bands; and solo-specific safety (safe vs risky areas, common scams, emergency numbers, solo-friendly stays).",
+      "expected_output": "A markdown research report with sections for sights, transport logistics for the chosen mode, weather, budget bands, and a dedicated solo-safety section.",
+
+      // Reject unsupported safety/factual claims and retry.
+      "guardrail": "Safety and factual claims must be supported by retrieved web context.",
+      "guardrail_max_retries": 2,
+
+      "agent": "research_safety_scout"
+    },
+    {
+      "name": "plan_itinerary_task",
+      "description": "Using the research report, construct a realistic day-by-day itinerary for the {days}-day solo trip. Group nearby sights, size daily distances and transit buffers to the {transport} mode, and include for each day: a schedule with waypoints, an estimated budget, and a short safety note.",
+      "expected_output": "A polished markdown itinerary with this exact structure:\n\n# Solo Trip to {destination} — {days} Days\n\n**Overview:** 2-3 line summary — vibe of the trip, travel month/weather in one line, transport mode ({transport}), and total estimated budget range.\n\n**Trip at a glance:** a markdown table with columns `Day | Base/Area | Highlights | Est. Cost` — one row per day.\n\n## Day 1 — <theme or area>\n- **Morning / Afternoon / Evening:** timed blocks (e.g. `09:00`), each with the activity, why it's worth it, and approx duration.\n- **Getting around:** distances and realistic transit time between stops for {transport} (include rental pickup, parking, or transit lines/passes as relevant).\n- **Eat:** 1-2 specific meal suggestions fitting a {budget} budget.\n- **Stay:** solo-friendly accommodation suggestion (name the area, not just a hotel).\n- **Est. cost:** rough breakdown (transport + food + stay + activities).\n- **Safety note:** one concrete solo-safety tip specific to that day/area.\n\n(Repeat the `## Day N` block for every day, 1 through {days}.)\n\n## Budget Summary\nA table totaling estimated cost per category across the whole trip, with a grand total range.\n\n## Solo Traveler Tips\n4-6 bullets: key scams to avoid, emergency numbers, best local SIM/connectivity, and one packing/logistics tip for the {transport} mode.\n\nRules: every day must be realistically paced (no over-packing), transit times must match {transport}, and all costs stay consistent with a {budget} budget.",
+
+      "agent": "itinerary_planner",
+
+      // Feed Agent 1's report in as context.
+      "context": ["research_trip_task"]
+    }
+  ],
+
+  // Sequential: tasks run in order, each receiving prior outputs.
+  "process": "sequential",
+
+  "verbose": true,
+  "memory": false,
+
+  // Plan the execution strategy before running tasks.
+  "planning": true,
+
+  // Leave empty so `crewai run` prompts for every {placeholder}.
+  // Any key set here (even to "") counts as provided and is NOT prompted.
+  "inputs": {}
+}
