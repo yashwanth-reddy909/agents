@@ -26,7 +26,11 @@
       "agent": "itinerary_planner",
 
       // Feed Agent 1's report in as context.
-      "context": ["research_trip_task"]
+      "context": ["research_trip_task"],
+
+      // Save the final itinerary to disk (gitignored) and enforce clean markdown.
+      "output_file": "report.md",
+      "markdown": true
     }
   ],
 
@@ -38,6 +42,14 @@
 
   // Plan the execution strategy before running tasks.
   "planning": true,
+
+  // Solo-traveler preferences — available to both agents.
+  // file_paths are relative to the knowledge/ directory. Uses OpenAI embeddings.
+  "knowledge_sources": [
+    { "source_type": "text_file", "file_paths": ["user_preference.txt"] }
+  ],
+
+  "stream": true,
 
   // Leave empty so `crewai run` prompts for every {placeholder}.
   // Any key set here (even to "") counts as provided and is NOT prompted.

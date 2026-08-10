@@ -12,6 +12,10 @@
   // Web search — safety/scam/emergency info must be current. Needs TAVILY_API_KEY in .env.
   "tools": ["TavilySearchTool"],
 
+  // Anchor "current" weather/prices/season reasoning to today's real date.
+  "inject_date": true,
+  "date_format": "%Y-%m-%d",
+
   "settings": {
     "verbose": false,
     "allow_delegation": false
